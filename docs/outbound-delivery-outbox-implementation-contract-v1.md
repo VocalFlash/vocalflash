@@ -219,3 +219,23 @@ Until these decisions exist, do not create a plaintext payload column or store r
 8. Only after all evidence passes, request explicit approval for production promotion.
 
 No schema, data, secrets, paid resources, production deployment, WhatsApp/SMS send, or PR merge was performed in this design phase.
+
+
+## 10. Read-only schema inventory — 29 November 2026
+
+This inventory was collected through read-only Supabase metadata calls. No SQL was executed and no schema, row, secret, or service configuration was changed.
+
+### Assistant database
+- Project status at inspection: `ACTIVE_HEALTHY`; PostgreSQL 17.6.
+- Migration registry contains 15 incremental migrations, from `20261001181622` through `20261004213059`. This confirms the live incremental registry, but it does **not** reconstruct the missing pre-registry bootstrap/clean-install baseline.
+- Existing tenant model includes `businesses` and `business_channels`. The latter has `id` and `business_id`; `work_events` already has a composite FK `(business_channel_id, business_id) -> business_channels(id, business_id)`. The current model also uses composite business-scoped references for work events, contacts and work items.
+- RLS is enabled on the inspected public tables. The metadata row estimates for the inspected core tables were zero at the time of inspection.
+- No `outbound_delivery_intents`, `outbound_delivery_attempts`, or `outbound_delivery_callback_receipts` tables exist yet.
+
+### Legacy database
+- Project status at inspection: `ACTIVE_HEALTHY`.
+- Migration registry contains no entries; the inspected `public` schema returned no tables.
+- Therefore it is not a usable clean-install baseline for the Assistant schema and must not be used as a substitute for recovering the Assistant bootstrap.
+
+### Consequence
+The existing tenant/channel composite FK pattern is suitable as the reference for outbox tenant isolation, but a migration must wait until the bootstrap baseline is recovered and the payload encryption/key custody/retention decisions are approved. This inventory does not authorize applying migrations to either live project.
