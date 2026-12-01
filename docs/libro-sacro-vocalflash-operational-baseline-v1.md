@@ -1161,3 +1161,40 @@ Non rifare il recupero o il confronto dei 15 SQL (15/15 PASS), né dichiarare E2
 ## Riscontro schema live aggiuntivo — 26 ottobre 2026, sola lettura
 
 L'inventario delle colonne di public.work_events conferma che la tabella ha occurred_at e created_at, ma non una colonna dedicata expires_at o consumed_at. Le proposte/conferme sono eventi con payload JSONB. Questo non prova che nel payload non esista alcuna convenzione, quindi prima di implementare occorre cercare e validare le convenzioni effettive nei payload e in tutti i chiamanti; non inventare una scadenza o uno stato di consumo. Se il modello attuale non offre una rappresentazione affidabile di scadenza/consumo, la migrazione forward dovrà introdurre un modello esplicito e atomico, provato soltanto nel database isolato. Nessuna scrittura è stata eseguita.
+
+
+## Recheck generale VocalFlash — 1 dicembre 2026
+
+Questa sezione aggiorna lo stato corrente verificato e prevale sulle osservazioni infrastrutturali più vecchie, senza cancellare la cronologia.
+
+### Bot / ledger outbound
+- PR bot #14 branch base è stata aggiornata soltanto nel workflow CI al commit `0c2461ba36e612d63d03c651f13b395fe477615f`; run push #46749235099 e PR #46749249928: entrambi success / success.
+- PR bot #16, head `4fe91a956c3de5b03511c2ead2e2c9d4a3ebe72e`, run #46751602001 (push, run 149): completed / success. Il contratto puro richiede wamid per acceptance/callback, impedisce retry ciechi da `outcome_unknown`, rende le callback monotone/idempotenti e richiede evidenza per risoluzione manuale.
+- PR #16 è ancora Draft. Il codice è un contratto di transizione puro, non un ledger persistente/outbox; nessun adapter DB, handler callback, wiring runtime o schema è stato implementato.
+- PR #12/#14 restano candidati non distribuiti. Le 119 prove della run #46199784911 validano la logica deterministica, non un invio Meta reale.
+
+### Render — lettura diretta servizi/deploy, 1 dicembre
+- Produzione `vocalflash-bot`, ID `srv-dadipuon74is73a7qi9g`: branch `main`, autoDeploy yes, piano Free, 1 istanza, non sospeso. Ultimo deploy live ancora commit `788eecf280e0bb6eb22424669b89ed7ad0abc432`, deploy del 3 ottobre 2026. Non contiene la catena PR #12/#14/#16.
+- Staging `vocalflash-bot-staging`, ID `srv-db03iaid0e5s739vhj0g`: branch `multivocale-runtime-v2`, autoDeploy no, piano Free, 1 istanza, non sospeso. Ultimo deploy live ancora commit `34c63efb6e0e720e8dc07c10c3c457a5d59ae5b`, deploy del 4 ottobre 2026. Non contiene l'head candidato attuale.
+- Entrambi i servizi risultano con allowlist IP `0.0.0.0/0`; staging è pubblicamente raggiungibile a livello di rete. Prima di E2E va rivista/restritta l'esposizione ove possibile e verificata la configurazione dei segreti, senza esporre i valori.
+- Nessun deploy, restart, modifica env o invio WhatsApp è stato eseguito.
+
+### Vercel — lettura diretta deployment, 1 dicembre
+- Ultimo deployment con target production: READY su `main`, commit `b992ecc92d456959ef4af5acb057caffccd37074`.
+- Ultimo deployment complessivo: Preview READY su branch `outbound-delivery-outbox-contract-v1`, commit `dd255753f084c9f88de05562c601d6dde5cbff15`; target null, quindi non production.
+- Project metadata riporta `live:false` e SSO protection attiva su tutti i deployment tranne custom domains. È solo metadata; non interpretare `live:false` come prova che il dominio API custom sia offline.
+- Nessun deploy, alias, protection, env o secret è stato modificato.
+
+### Stato Supabase / backup
+- Ultimo audit documentato: 15 migrazioni live recuperate e confrontate 15/15 exact match; sono incrementali e non sostituiscono il baseline pre-registro. Clean replay/full-schema parity in DB isolato resta aperto. Conferma titolare rimane fail-closed.
+- Non è stata eseguita una nuova lettura live Supabase in questo recheck; non presentare lo stato storico come query di oggi.
+- Il lavoro backup GitHub/Vercel/Render e copia off-site resta in stand-by su richiesta del titolare. Non riprendere né creare storage a pagamento automaticamente.
+
+### Ordine di lavoro aggiornato
+1. Continuare solo su branch e test isolati: PR #16 è PASS CI ma non è runtime/durability.
+2. Recuperare baseline pre-registro o snapshot schema autorevole e ottenere un ambiente isolato; niente DDL live e niente branch a pagamento senza approvazione.
+3. Implementare ledger/outbox persistente e callback Meta firmate con matching wamid/business/phone, deduplica, fencing e recovery; testare crash/replay/concorrenza.
+4. Preparare staging Render: deploy deliberato di un commit candidato revisionato, rete/segreti controllati e nessun destinatario reale non autorizzato.
+5. Eseguire E2E candidato API → Supabase isolato → bot → Meta/callback e MultiVocale restart/storage; separare esito storico 4 ottobre da prova corrente.
+6. Solo dopo PASS e review, chiedere decisione separata per promozione. Produzione resta NO-GO.
+
