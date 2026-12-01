@@ -769,3 +769,9 @@ Questa sezione aggiorna lo stato corrente verificato e prevale sulle osservazion
 5. Eseguire E2E candidato API → Supabase isolato → bot → Meta/callback e MultiVocale restart/storage; separare esito storico 4 ottobre da prova corrente.
 6. Solo dopo PASS e review, chiedere decisione separata per promozione. Produzione resta NO-GO.
 
+
+
+### Render metrics read-only refresh — 1 dicembre 2026, 21:43 UTC
+- Production service `srv-dadipuon74is73a7qi9g`: memory samples 72,318,980 bytes at 20:43 UTC and 72,302,590 bytes at 21:43 UTC (about 69 MiB); CPU metric returned 0.000189 at both samples. This is a brief low-activity snapshot, not a load benchmark or memory-capacity validation.
+- Staging service `srv-db03iaid0e5s739vhj0g`: memory/CPU/instance metrics returned no data for this query window. Do not infer the service is down; deployment metadata still reports a live deploy.
+- No service action or configuration change was made.
