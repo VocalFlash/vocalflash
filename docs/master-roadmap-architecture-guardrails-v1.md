@@ -775,3 +775,22 @@ Questa sezione aggiorna lo stato corrente verificato e prevale sulle osservazion
 - Production service `srv-dadipuon74is73a7qi9g`: memory samples 72,318,980 bytes at 20:43 UTC and 72,302,590 bytes at 21:43 UTC (about 69 MiB); CPU metric returned 0.000189 at both samples. This is a brief low-activity snapshot, not a load benchmark or memory-capacity validation.
 - Staging service `srv-db03iaid0e5s739vhj0g`: memory/CPU/instance metrics returned no data for this query window. Do not infer the service is down; deployment metadata still reports a live deploy.
 - No service action or configuration change was made.
+
+
+### Recheck tecnico e stato CI — 2 dicembre 2026
+
+- Bot PR #16 head `46a2782e4cb01f34ef8025dfb3a7a353ec96b449`: aggiunti casi limite al test puro del ledger outbound. Suite isolata eseguita localmente: 10 test PASS.
+- Correzione di stato: il run GitHub Actions #46751602001 (PASS) copre il precedente head `4fe91a956c3de5b03511c2ead2e2c9d4a3ebe72e`, **non** il commit espanso `46a2782e...`. Nessun run push/pull_request associato al nuovo SHA è stato trovato; il nuovo head non è CI-validato. Il connettore GitHub disponibile non espone workflow_dispatch.
+- Bot PR #15 chiusa come superseded da PR #16; non è stata merged. PR #16 contiene contratto e test in un'unica proposta.
+- API PR #3 latest head `e2520c4d689697d1701b5f367dbeb0df5ab82a7a`: workflow #46752098377 e #46752089963 completati PASS.
+- Nessun ledger durevole/outbox runtime, callback handler, schema o migrazione implementati. PR #16 resta Draft. Nessun merge, deploy, mutazione DB/Redis live, modifica secret/config o invio WhatsApp.
+- Backup GitHub/Vercel/Render e copia off-site restano in stand-by esplicito.
+
+### Gate immediato
+
+1. Ottenere CI verificabile sul commit corrente PR #16 (il run precedente non è sufficiente).
+2. Prima dell'implementazione persistente: approvare storage durevole, schema/RPC, retention, protezione payload e uso di DB isolato. Non procedere con DDL live; migrazioni restano sospese.
+3. Solo dopo un ambiente isolato e baseline schema autorevole, sviluppare adapter/outbox, callback Meta firmate, fencing e recovery con test crash/concorrenza.
+4. Review e deploy staging richiedono un candidato CI verde e verifica di rete/segreti; destinatari reali esclusi senza consenso.
+
+Produzione resta **NO-GO**.
